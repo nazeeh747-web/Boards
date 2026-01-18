@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SSLC Board Model Question Papers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --bg:#020617;
+  --overlay:rgba(2,6,23,.82);
+  --card:#ffffff;
+  --text:#e5e7eb;
+  --accent:#facc15;
+  --border:#facc15;
+}
+.light{
+  --bg:#f8fafc;
+  --overlay:rgba(248,250,252,.9);
+  --card:#ffffff;
+  --text:#020617;
+  --accent:#2563eb;
+  --border:#2563eb;
+}
+*{box-sizing:border-box;font-family:Segoe UI,Arial}
+body{
+  margin:0;
+  background:
+   linear-gradient(var(--overlay),var(--overlay)),
+   url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f");
+  background-size:cover;
+  color:var(--text);
+  transition:.3s;
+}
+
+/* INTRO */
+#intro{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  background:radial-gradient(circle,#0f172a,#020617);
+  z-index:1000;
+}
+#intro h1{font-size:4rem;color:var(--accent)}
+#intro button{
+  padding:14px 44px;border-radius:30px;
+  border:none;background:var(--accent);
+  font-size:1.1rem;font-weight:600;
+  cursor:pointer;
+}
+
+/* MAIN */
+#main{opacity:0;padding:30px;text-align:center}
+.show{opacity:1;animation:fadeUp 1s forwards}
+
+/* TIMER */
+.timer-wrap{position:relative;width:320px;margin:30px auto}
+svg{transform:rotate(-90deg)}
+.timer-text{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;font-weight:700;
+  color:var(--accent);
+}
+
+/* SECTIONS */
+.section{
+  max-width:1000px;margin:60px auto;
+  background:rgba(255,255,255,.07);
+  padding:30px;border-radius:20px;
+}
+
+/* SUBJECTS */
+.subject{
+  display:flex;justify-content:space-between;
+  align-items:center;
+  background:var(--card);
+  color:var(--accent);
+  padding:14px 18px;
+  border-radius:14px;
+  margin:10px 0;
+  border:2px solid var(--border);
+}
+.subject button{
+  background:none;border:none;
+  font-size:1.2rem;cursor:pointer;
+}
+
+/* TOP BUTTONS */
+.top-btn{
+  position:fixed;top:15px;
+  padding:8px 16px;border-radius:20px;
+  background:var(--card);
+  border:2px solid var(--border);
+  font-weight:600;cursor:pointer;
+}
+#toggle{right:15px}
+#admin{left:15px}
+
+/* WATERMARK */
+.watermark{
+  position:fixed;bottom:10px;right:15px;
+  opacity:.4;font-size:.9rem;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <h1>By Nazeeh</h1>
+  <button onclick="enter()">Continue</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <button id="toggle" class="top-btn" onclick="toggle()">Dark / Light</button>
+  <button id="admin" class="top-btn" onclick="admin()">Admin</button>
+
+  <!-- TIMER -->
+  <div class="timer-wrap">
+    <svg width="320" height="320">
+      <circle cx="160" cy="160" r="140"
+        stroke="#ddd" stroke-width="12" fill="none"/>
+      <circle id="progress" cx="160" cy="160" r="140"
+        stroke="var(--accent)" stroke-width="12"
+        fill="none" stroke-dasharray="880"
+        stroke-dashoffset="880"/>
+    </svg>
+    <div class="timer-text" id="time">Loading…</div>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div class="section">
+    <h2>SSLC BOARD MODEL QUESTION PAPERS (2025–26)</h2>
+    <div id="subjects"></div>
+    <p id="percent"></p>
+  </div>
+</div>
+
+<div class="watermark">Written by Nazeeh</div>
+
+<script>
+const exam=new Date("March 5, 2026 09:00").getTime();
+const total=exam-new Date("March 5, 2025 09:00").getTime();
+const circle=document.getElementById("progress");
+const time=document.getElementById("time");
+
+const data=[
+["Mathematics","https://drive.google.com/drive/folders/1i7k1HKnGcD7emLxPJbFZ3ts_ADOFgNn7"],
+["Physics","https://drive.google.com/drive/folders/1749V7hTCj8mbGJfzR1DVM6XP0mhXHMEa"],
+["Chemistry","https://drive.google.com/drive/folders/1UGoPsydYt9ZlZ--fybBk382cXJyLLThF"],
+["Biology","https://drive.google.com/drive/folders/1P7HgcRHkuoM8_YyD53JupvMymyJ0Krmv"],
+["Social Science","https://drive.google.com/drive/folders/1dJQI6A278SL5z21ChUutu6jbfRPI678F"],
+["English","https://drive.google.com/drive/folders/1CMHh2InBduSDq9qI2sa04nEQ6p-EHoHQ"],
+["Hindi","https://drive.google.com/drive/folders/1xxKy85Y5XB5t7UTK9YiokIJOVEW_itTP"],
+["Malayalam","https://drive.google.com/drive/folders/1Pl4e-XOgF8Imv_N9jFGRUbLfhQdNbAq2"]
+];
+
+const done=JSON.parse(localStorage.getItem("done")||"{}");
+const box=document.getElementById("subjects");
+
+data.forEach((s,i)=>{
+  const d=document.createElement("div");
+  d.className="subject";
+  d.innerHTML=`<a href="${s[1]}" target="_blank">${s[0]}</a>
+  <button onclick="mark(${i})">${done[i]?"✔️":"⬜"}</button>`;
+  box.appendChild(d);
+});
+
+function mark(i){
+  done[i]=!done[i];
+  localStorage.setItem("done",JSON.stringify(done));
+  location.reload();
+}
+
+function update(){
+  const now=Date.now();
+  const left=exam-now;
+  const p=1-left/total;
+  circle.style.strokeDashoffset=880-(880*p);
+  if(left<=0){time.innerHTML="EXAM STARTED";return}
+  const d=Math.floor(left/86400000);
+  time.innerHTML=`${d} Days`;
+}
+setInterval(update,1000);update();
+
+function enter(){
+  document.getElementById("intro").style.display="none";
+  document.getElementById("main").classList.add("show");
+}
+function toggle(){document.body.classList.toggle("light")}
+function admin(){
+  if(prompt("Admin password:")==="nazeeh"){
+    alert("Edit links directly in HTML");
+  }
+}
+
+const completed=Object.values(done).filter(v=>v).length;
+document.getElementById("percent").innerText=
+`Progress: ${Math.round((completed/data.length)*100)}%`;
+</script>
+
+</body>
+</html>
